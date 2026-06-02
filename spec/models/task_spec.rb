@@ -9,9 +9,18 @@ RSpec.describe Task, type: :model do
     it { is_expected.to have_db_column(:name).of_type(:string) }
     it { is_expected.to have_db_column(:description).of_type(:text) }
     it { is_expected.to have_db_column(:status).of_type(:string) }
-    it { is_expected.to have_db_column(:datetime).of_type(:date) }
+    it { is_expected.to have_db_column(:date).of_type(:datetime) }
     it { is_expected.to have_db_column(:created_at).of_type(:datetime).with_options(null: false) }
     it { is_expected.to have_db_column(:updated_at).of_type(:datetime).with_options(null: false) }
+  end
+
+  describe "validations" do
+    subject { build(:task) }
+
+    it { is_expected.to validate_presence_of(:name) }
+    it { is_expected.to validate_presence_of(:description) }
+    it { is_expected.to validate_presence_of(:status) }
+    it { is_expected.to validate_presence_of(:date) }
   end
 
   describe "basic CRUD" do

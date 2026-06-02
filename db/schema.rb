@@ -10,14 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_31_183154) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_01_224601) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "tags", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "immutable", default: false, null: false
-    t.string "name"
+    t.string "name", null: false
     t.datetime "updated_at", null: false
   end
 
@@ -28,10 +28,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_31_183154) do
 
   create_table "tasks", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.date "datetime"
-    t.text "description"
-    t.string "name"
-    t.string "status"
+    t.datetime "date", null: false
+    t.text "description", null: false
+    t.string "name", null: false
+    t.string "status", null: false
     t.datetime "updated_at", null: false
   end
 end

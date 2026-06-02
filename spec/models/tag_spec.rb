@@ -12,6 +12,12 @@ RSpec.describe Tag, type: :model do
     it { is_expected.to have_db_column(:updated_at).of_type(:datetime).with_options(null: false) }
   end
 
+  describe "validations" do
+    subject { build(:tag) }
+
+    it { is_expected.to validate_presence_of(:name) }
+  end
+
   describe "basic CRUD" do
     it "creates a tag with valid attributes" do
       expect { create(:tag, name: "ruby") }.to change(Tag, :count).by(1)
@@ -95,6 +101,65 @@ RSpec.describe Tag, type: :model do
     it "handles empty association on destroy" do
       empty_tag = create(:tag)
       expect { empty_tag.destroy! }.not_to raise_error
+    end
+  end
+
+  # ========== Колбэк before_update ==========
+  describe "before_update callback" do
+    let(:immutable_tag) { create(:tag, :immutable, name: "original") }
+
+    it "prevents updating name" do
+      result = immutable_tag.update(name: "changed")
+      expect(result).to eq(false)
+      expect(immutable_tag.reload.name).to eq("original")
+    end
+
+    it "adds error message on update attempt" do
+      immutable_tag.update(name: "changed")
+      expect(immutable_tag.errors[:base]).to include("Cannot update immutable tag")
+    end
+
+    it "prevents update! and raises error" do
+      expect { immutable_tag.update!(name: "changed") }
+        .to raise_error(ActiveRecord::RecordNotSaved)
+    end
+
+    it "allows updating mutable tag" do
+      mutable_tag = create(:tag, immutable: false, name: "original")
+      expect(mutable_tag.update(name: "changed")).to eq(true)
+      expect(mutable_tag.reload.name).to eq("changed")
+    end
+
+    it "does not add error when updating mutable tag" do
+      mutable_tag = create(:tag, immutable: false, name: "original")
+      mutable_tag.update(name: "changed")
+      expect(mutable_tag.errors[:base]).to be_empty
+    end
+  end
+
+  # ========== Колбэк before_destroy ==========
+  describe "before_destroy callback" do
+    let!(:immutable_tag) { create(:tag, :immutable) }
+
+    it "prevents destroying immutable tag" do
+      result = immutable_tag.destroy
+      expect(result).to eq(false)
+      expect(Tag.exists?(immutable_tag.id)).to eq(true)
+    end
+
+    it "adds error message on destroy attempt" do
+      immutable_tag.destroy
+      expect(immutable_tag.errors[:base]).to include("Cannot delete immutable tag")
+    end
+
+    it "prevents destroy! and raises error" do
+      expect { immutable_tag.destroy! }
+        .to raise_error(ActiveRecord::RecordNotDestroyed)
+    end
+
+    it "allows destroying mutable tag" do
+      mutable_tag = create(:tag, immutable: false)
+      expect { mutable_tag.destroy! }.to change(Tag, :count).by(-1)
     end
   end
 end
