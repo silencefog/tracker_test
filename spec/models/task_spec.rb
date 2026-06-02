@@ -86,8 +86,9 @@ RSpec.describe Task, type: :model do
     end
 
     it "keeps associated tags in database" do
+      ids = tag_ids
       task.destroy!
-      expect(Tag.where(id: tag_ids).count).to eq(2)
+      expect(Tag.where(id: ids).count).to eq(2)
     end
 
     it "associated tags no longer reference the destroyed task" do
