@@ -7,3 +7,4 @@ ru:
           in_progress: "В работе"
           completed: "Завершена"
           cancelled: "Отменена"
+          periodic: "Периодическая"
