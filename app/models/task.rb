@@ -5,4 +5,14 @@ class Task < ApplicationRecord
   validates :description, presence: true
   validates :status, presence: true
   validates :date, presence: true
+
+  before_save :normalize_name
+
+  private
+
+  def normalize_name
+    return if name.blank?
+
+    self.name = name.strip.gsub(/\s+/, " ").then { |n| n[0].upcase + n[1..] }
+  end
 end

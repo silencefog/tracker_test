@@ -31,7 +31,7 @@ RSpec.describe Task, type: :model do
     it "updates a task" do
       task = create(:task, name: "old name")
       expect { task.update!(name: "new name") }
-        .to change { task.reload.name }.from("old name").to("new name")
+        .to change { task.reload.name }.from("Old name").to("New name")
     end
 
     it "destroys a task" do
@@ -101,6 +101,76 @@ RSpec.describe Task, type: :model do
     it "handles empty association on destroy" do
       empty_task = create(:task)
       expect { empty_task.destroy! }.not_to raise_error
+    end
+  end
+
+  # ========== Колбэк normalize_name ==========
+  describe "before_save :normalize_name" do
+    it "strips leading whitespace" do
+      task = create(:task, name: "  learn rails")
+      expect(task.name).to eq("Learn rails")
+    end
+
+    it "strips trailing whitespace" do
+      task = create(:task, name: "learn rails  ")
+      expect(task.name).to eq("Learn rails")
+    end
+
+    it "collapses multiple spaces into one" do
+      task = create(:task, name: "learn   ruby   on   rails")
+      expect(task.name).to eq("Learn ruby on rails")
+    end
+
+    it "capitalizes first letter" do
+      task = create(:task, name: "learn rails")
+      expect(task.name).to eq("Learn rails")
+    end
+
+    it "preserves original case of remaining letters" do
+      task = create(:task, name: "learn RUBY on RAILS")
+      expect(task.name).to eq("Learn RUBY on RAILS")
+    end
+
+    it "capitalizes first cyrillic letter" do
+      task = create(:task, name: "изучить рельсы")
+      expect(task.name).to eq("Изучить рельсы")
+    end
+
+    it "handles cyrillic with spaces" do
+      task = create(:task, name: "  изучить ruby on rails  ")
+      expect(task.name).to eq("Изучить ruby on rails")
+    end
+
+    it "preserves cyrillic mixed case" do
+      task = create(:task, name: "изучить Ruby НА Рельсах")
+      expect(task.name).to eq("Изучить Ruby НА Рельсах")
+    end
+
+    it "handles already capitalized name" do
+      task = create(:task, name: "Learn rails")
+      expect(task.name).to eq("Learn rails")
+    end
+
+    it "normalizes on update" do
+      task = create(:task, name: "original")
+      task.update!(name: "  updated name  ")
+      expect(task.reload.name).to eq("Updated name")
+    end
+
+    it "handles single-character name" do
+      task = create(:task, name: "a")
+      expect(task.name).to eq("A")
+    end
+
+    it "handles single cyrillic character" do
+      task = create(:task, name: "я")
+      expect(task.name).to eq("Я")
+    end
+
+    it "does not raise error when name is nil (validations catch it)" do
+      task = build(:task, name: nil)
+      task.valid?
+      expect(task.errors[:name]).to include("can't be blank")
     end
   end
 end

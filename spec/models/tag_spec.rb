@@ -26,7 +26,7 @@ RSpec.describe Tag, type: :model do
     it "updates a tag" do
       tag = create(:tag, name: "old name")
       expect { tag.update!(name: "new name") }
-        .to change { tag.reload.name }.from("old name").to("new name")
+        .to change { tag.reload.name }.from("Old name").to("New name")
     end
 
     it "destroys a tag" do
@@ -111,7 +111,7 @@ RSpec.describe Tag, type: :model do
     it "prevents updating name" do
       result = immutable_tag.update(name: "changed")
       expect(result).to eq(false)
-      expect(immutable_tag.reload.name).to eq("original")
+      expect(immutable_tag.reload.name).to eq("Original")
     end
 
     it "adds error message on update attempt" do
@@ -127,7 +127,7 @@ RSpec.describe Tag, type: :model do
     it "allows updating mutable tag" do
       mutable_tag = create(:tag, immutable: false, name: "original")
       expect(mutable_tag.update(name: "changed")).to eq(true)
-      expect(mutable_tag.reload.name).to eq("changed")
+      expect(mutable_tag.reload.name).to eq("Changed")
     end
 
     it "does not add error when updating mutable tag" do
@@ -160,6 +160,76 @@ RSpec.describe Tag, type: :model do
     it "allows destroying mutable tag" do
       mutable_tag = create(:tag, immutable: false)
       expect { mutable_tag.destroy! }.to change(Tag, :count).by(-1)
+    end
+  end
+
+  # ========== Колбэк normalize_name ==========
+  describe "before_save :normalize_name" do
+    it "strips leading whitespace" do
+      tag = create(:tag, name: "  ruby")
+      expect(tag.name).to eq("Ruby")
+    end
+
+    it "strips trailing whitespace" do
+      tag = create(:tag, name: "ruby  ")
+      expect(tag.name).to eq("Ruby")
+    end
+
+    it "collapses multiple spaces into one" do
+      tag = create(:tag, name: "ruby   on   rails")
+      expect(tag.name).to eq("Ruby on rails")
+    end
+
+    it "capitalizes first letter" do
+      tag = create(:tag, name: "ruby")
+      expect(tag.name).to eq("Ruby")
+    end
+
+    it "preserves original case of remaining letters" do
+      tag = create(:tag, name: "ruby ON rails")
+      expect(tag.name).to eq("Ruby ON rails")
+    end
+
+    it "capitalizes first cyrillic letter" do
+      tag = create(:tag, name: "руби")
+      expect(tag.name).to eq("Руби")
+    end
+
+    it "handles cyrillic with spaces" do
+      tag = create(:tag, name: "  руби на рельсах  ")
+      expect(tag.name).to eq("Руби на рельсах")
+    end
+
+    it "preserves cyrillic mixed case" do
+      tag = create(:tag, name: "руби НА рельсах")
+      expect(tag.name).to eq("Руби НА рельсах")
+    end
+
+    it "handles already capitalized name" do
+      tag = create(:tag, name: "Ruby")
+      expect(tag.name).to eq("Ruby")
+    end
+
+    it "normalizes on update" do
+      tag = create(:tag, name: "ruby", immutable: false)
+      tag.update!(name: "  updated name  ")
+      expect(tag.reload.name).to eq("Updated name")
+    end
+
+    it "handles single-character name" do
+      tag = create(:tag, name: "a")
+      expect(tag.name).to eq("A")
+    end
+
+    it "handles single cyrillic character" do
+      tag = create(:tag, name: "я")
+      expect(tag.name).to eq("Я")
+    end
+
+    it "does not raise error when name is nil (validations catch it)" do
+      tag = build(:tag, name: nil)
+      tag.valid?
+      expect(tag.errors[:name]).to include("can't be blank")
     end
   end
 end
