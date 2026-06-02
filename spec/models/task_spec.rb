@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Task, type: :model do
   describe "constants" do
     it "defines STATUSES" do
-      expect(Task::STATUSES).to match_array(%w[new in_progress completed cancelled])
+      expect(Task::STATUSES).to match_array(%w[new in_progress completed cancelled periodic])
     end
 
     it "STATUSES is frozen" do
@@ -12,6 +12,8 @@ RSpec.describe Task, type: :model do
   end
   describe 'associations' do
     it { is_expected.to have_and_belong_to_many(:tags) }
+    it { is_expected.to belong_to(:parent).class_name("Task").optional }
+    it { is_expected.to have_many(:children).class_name("Task").with_foreign_key(:parent_id).dependent(:destroy) }
   end
 
   describe 'DB schema' do
@@ -182,6 +184,87 @@ RSpec.describe Task, type: :model do
       task = build(:task, name: nil)
       task.valid?
       expect(task.errors[:name]).to include("can't be blank")
+    end
+  end
+
+  describe "parent-child relationship" do
+    it "can have a parent task" do
+      parent = create(:task, name: "parent")
+      child = create(:task, name: "child", parent: parent)
+      expect(child.parent).to eq(parent)
+    end
+
+    it "can have multiple children" do
+      parent = create(:task, :with_children, children_count: 3)
+      expect(parent.children.count).to eq(3)
+    end
+
+    it "destroys children when parent is destroyed" do
+      parent = create(:task)
+      create(:task, parent: parent)
+      expect { parent.destroy! }.to change(Task, :count).by(-2) # родитель + ребёнок
+    end
+
+    it "does not destroy parent when child is destroyed" do
+      parent = create(:task)
+      child = create(:task, parent: parent)
+      expect { child.destroy! }.to change(Task, :count).by(-1)
+      expect(Task.exists?(parent.id)).to eq(true)
+    end
+
+    it "can be root (no parent)" do
+      task = create(:task)
+      expect(task.parent).to be_nil
+    end
+  end
+
+  describe "after_update :sync_to_children" do
+    let!(:parent) { create(:task, :periodic, name: "Parent task", description: "Parent desc", status: "periodic", date: Time.zone.parse("2026-06-02 10:00:00")) }
+    let!(:child1) { create(:task, parent: parent, name: "Child 1", description: "Child desc 1", status: "new", date: Time.zone.parse("2026-06-02 10:00:00"), periodic_type: nil, periodic_number: nil) }
+    let!(:child2) { create(:task, parent: parent, name: "Child 2", description: "Child desc 2", status: "completed", date: Time.zone.parse("2026-06-04 10:00:00"), periodic_type: nil, periodic_number: nil) }
+
+    it "syncs all changed fields to children" do
+      parent.update!(name: "Updated parent", description: "Updated desc", status: "in_progress")
+      child1.reload
+      child2.reload
+      expect(child1.name).to eq("Updated parent")
+      expect(child1.description).to eq("Updated desc")
+      expect(child1.status).to eq("new")
+      expect(child2.name).to eq("Updated parent")
+      expect(child2.description).to eq("Updated desc")
+      expect(child2.status).to eq("completed")
+    end
+
+    it "shifts time by same delta on same day" do
+      # 10:00 → 12:00, дельта +2 часа
+      parent.update!(date: Time.zone.parse("2026-06-02 12:00:00"))
+      child1.reload
+      expect(child1.date).to eq(Time.zone.parse("2026-06-02 12:00:00"))
+    end
+
+    it "shifts time by same delta across days" do
+      # 10:00 → 22:00, дельта +12 часов, у ребёнка был другой день
+      parent.update!(date: Time.zone.parse("2026-06-02 22:00:00"))
+      child2.reload
+      expect(child2.date).to eq(Time.zone.parse("2026-06-04 22:00:00"))
+    end
+
+    it "handles negative time delta" do
+      # 10:00 → 06:00, дельта -4 часа
+      parent.update!(date: Time.zone.parse("2026-06-02 06:00:00"))
+      child1.reload
+      expect(child1.date).to eq(Time.zone.parse("2026-06-02 06:00:00"))
+    end
+
+    it "does not sync when nothing changed" do
+      expect { parent.update!(name: parent.name) }.not_to change { child1.reload.attributes }
+    end
+
+    it "does not sync parent_id" do
+      other_parent = create(:task)
+      parent.update!(parent_id: other_parent.id)
+      child1.reload
+      expect(child1.parent_id).to eq(parent.id)
     end
   end
 end

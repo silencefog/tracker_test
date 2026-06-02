@@ -15,5 +15,20 @@ FactoryBot.define do
         task.tags << tags
       end
     end
+
+    trait :periodic do
+      periodic_type { "daily" }
+      periodic_number { 1 }
+    end
+
+    trait :with_children do
+      transient do
+        children_count { 2 }
+      end
+
+      after(:create) do |task, evaluator|
+        create_list(:task, evaluator.children_count, parent: task)
+      end
+    end
   end
 end
