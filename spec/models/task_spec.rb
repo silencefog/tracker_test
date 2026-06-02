@@ -220,7 +220,7 @@ RSpec.describe Task, type: :model do
 
   describe "after_update :sync_to_children" do
     let!(:parent) { create(:task, :periodic, name: "Parent task", description: "Parent desc", status: "periodic", date: Time.zone.parse("2026-06-02 10:00:00")) }
-    let!(:child1) { create(:task, parent: parent, name: "Child 1", description: "Child desc 1", status: "new", date: Time.zone.parse("2026-06-02 10:00:00"), periodic_type: nil, periodic_number: nil) }
+    let!(:child1) { create(:task, parent: parent, name: "Child 1", description: "Child desc 1", status: "new", date: Time.zone.parse("2026-06-02 18:00:00"), periodic_type: nil, periodic_number: nil) }
     let!(:child2) { create(:task, parent: parent, name: "Child 2", description: "Child desc 2", status: "completed", date: Time.zone.parse("2026-06-04 10:00:00"), periodic_type: nil, periodic_number: nil) }
 
     it "syncs all changed fields to children" do
@@ -235,25 +235,16 @@ RSpec.describe Task, type: :model do
       expect(child2.status).to eq("completed")
     end
 
-    it "shifts time by same delta on same day" do
-      # 10:00 → 12:00, дельта +2 часа
+    it "changes time if child had different time" do
       parent.update!(date: Time.zone.parse("2026-06-02 12:00:00"))
       child1.reload
       expect(child1.date).to eq(Time.zone.parse("2026-06-02 12:00:00"))
     end
 
-    it "shifts time by same delta across days" do
-      # 10:00 → 22:00, дельта +12 часов, у ребёнка был другой день
+    it "changes time if child had same time" do
       parent.update!(date: Time.zone.parse("2026-06-02 22:00:00"))
       child2.reload
       expect(child2.date).to eq(Time.zone.parse("2026-06-04 22:00:00"))
-    end
-
-    it "handles negative time delta" do
-      # 10:00 → 06:00, дельта -4 часа
-      parent.update!(date: Time.zone.parse("2026-06-02 06:00:00"))
-      child1.reload
-      expect(child1.date).to eq(Time.zone.parse("2026-06-02 06:00:00"))
     end
 
     it "does not sync when nothing changed" do

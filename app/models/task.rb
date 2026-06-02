@@ -45,10 +45,7 @@ class Task < ApplicationRecord
       if attr == "date"
         next if old_value.nil? || new_value.nil?
 
-        time_diff = (new_value.to_time - old_value.to_time).to_i
-        next if time_diff == 0
-
-        set_clauses << "date = date + INTERVAL '#{time_diff} seconds'"
+        set_clauses << "date = date::date + time '#{new_value.strftime("%H:%M:%S")}'"
       else
         quoted_value = ActiveRecord::Base.connection.quote(new_value)
         set_clauses << "#{attr} = #{quoted_value}"
