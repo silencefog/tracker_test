@@ -2,7 +2,7 @@ FactoryBot.define do
   factory :task do
     sequence(:name) { |n| "Task #{n}" }
     description { "A detailed description of the task" }
-    status { %w[pending in_progress completed].sample }
+    status { %w[new in_progress completed].sample }
     date { rand(1.year.from_now..2.years.from_now) }
 
     trait :with_tags do

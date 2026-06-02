@@ -1,6 +1,15 @@
 require 'rails_helper'
 
 RSpec.describe Task, type: :model do
+  describe "constants" do
+    it "defines STATUSES" do
+      expect(Task::STATUSES).to match_array(%w[new in_progress completed cancelled])
+    end
+
+    it "STATUSES is frozen" do
+      expect(Task::STATUSES).to be_frozen
+    end
+  end
   describe 'associations' do
     it { is_expected.to have_and_belong_to_many(:tags) }
   end
@@ -20,6 +29,7 @@ RSpec.describe Task, type: :model do
     it { is_expected.to validate_presence_of(:name) }
     it { is_expected.to validate_presence_of(:description) }
     it { is_expected.to validate_presence_of(:status) }
+    it { is_expected.to validate_inclusion_of(:status).in_array(Task::STATUSES) }
     it { is_expected.to validate_presence_of(:date) }
   end
 

@@ -1,9 +1,11 @@
 class Task < ApplicationRecord
+  STATUSES = %w[new in_progress completed cancelled].freeze
+
   has_and_belongs_to_many :tags
 
   validates :name, presence: true
   validates :description, presence: true
-  validates :status, presence: true
+  validates :status, presence: true, inclusion: { in: STATUSES }
   validates :date, presence: true
 
   before_save :normalize_name
