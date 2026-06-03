@@ -1,0 +1,300 @@
+---
+openapi: 3.0.1
+info:
+  title: API V1
+  version: v1
+paths:
+  "/tags":
+    get:
+      summary: Список всех тегов
+      tags:
+      - Tags
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        type:
+                          type: string
+                        attributes:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                            immutable:
+                              type: boolean
+                            created_at:
+                              type: string
+                              format: date-time
+                            updated_at:
+                              type: string
+                              format: date-time
+    post:
+      summary: Создать тег
+      tags:
+      - Tags
+      parameters: []
+      responses:
+        '201':
+          description: Created
+        '422':
+          description: Unprocessable Entity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tag:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      example: ruby
+                    immutable:
+                      type: boolean
+                      example: false
+                  required:
+                  - name
+  "/tags/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Показать тег
+      tags:
+      - Tags
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Not Found
+    patch:
+      summary: Обновить тег
+      tags:
+      - Tags
+      parameters: []
+      responses:
+        '200':
+          description: OK
+        '422':
+          description: Unprocessable Entity (immutable)
+        '404':
+          description: Not Found
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tag:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      example: ruby on rails
+                    immutable:
+                      type: boolean
+                      example: true
+    delete:
+      summary: Удалить тег
+      tags:
+      - Tags
+      responses:
+        '204':
+          description: No Content
+        '422':
+          description: Cannot delete immutable tag
+        '404':
+          description: Not Found
+  "/tasks":
+    get:
+      summary: Список задач за промежуток дат
+      tags:
+      - Tasks
+      description: Генерирует периодические задачи и возвращает непериодические за
+        указанный промежуток
+      parameters:
+      - name: date_from
+        in: query
+        format: date-time
+        description: Начало промежутка
+        example: '2026-11-01T00:00:00Z'
+        schema:
+          type: string
+      - name: date_to
+        in: query
+        format: date-time
+        description: Конец промежутка
+        example: '2026-11-30T23:59:59Z'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Создать задачу
+      tags:
+      - Tasks
+      parameters: []
+      responses:
+        '201':
+          description: Created
+        '422':
+          description: Unprocessable Entity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                task:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      example: Learn Rails
+                    description:
+                      type: string
+                      example: Complete the tutorial
+                    status:
+                      type: string
+                      example: new
+                      enum:
+                      - new
+                      - in_progress
+                      - completed
+                      - cancelled
+                      - periodic
+                    date:
+                      type: string
+                      format: date-time
+                      example: '2026-11-26T10:00:00Z'
+                    periodic_type:
+                      type: string
+                      nullable: true
+                      example: daily
+                      enum:
+                      - daily
+                      - monthly
+                      - odd
+                      - even
+                      - dates
+                    periodic_number:
+                      type: integer
+                      nullable: true
+                      example: 1
+                    parent_id:
+                      type: integer
+                      nullable: true
+                      example:
+                    tag_ids:
+                      type: array
+                      items:
+                        type: integer
+                      example:
+                      - 1
+                      - 2
+                  required:
+                  - name
+                  - description
+                  - status
+                  - date
+  "/tasks/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Показать задачу
+      tags:
+      - Tasks
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Not Found
+    patch:
+      summary: Обновить задачу
+      tags:
+      - Tasks
+      parameters: []
+      responses:
+        '200':
+          description: OK
+        '422':
+          description: Unprocessable Entity
+        '404':
+          description: Not Found
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                task:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    description:
+                      type: string
+                    status:
+                      type: string
+                      enum:
+                      - new
+                      - in_progress
+                      - completed
+                      - cancelled
+                      - periodic
+                    date:
+                      type: string
+                      format: date-time
+                    periodic_type:
+                      type: string
+                      nullable: true
+                      enum:
+                      - daily
+                      - monthly
+                      - odd
+                      - even
+                      - dates
+                    periodic_number:
+                      type: integer
+                      nullable: true
+                    parent_id:
+                      type: integer
+                      nullable: true
+                    tag_ids:
+                      type: array
+                      items:
+                        type: integer
+    delete:
+      summary: Удалить задачу
+      tags:
+      - Tasks
+      responses:
+        '204':
+          description: No Content
+        '404':
+          description: Not Found
+servers:
+- url: https://{defaultHost}
+  variables:
+    defaultHost:
+      default: www.example.com

@@ -52,6 +52,8 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  gem "rswag-specs"
 end
 
 group :development do
@@ -71,3 +73,5 @@ end
 
 gem "fiddle", "1.1.0"
 gem "jsonapi-serializer"
+gem "rswag-api"
+gem "rswag-ui"
