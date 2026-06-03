@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_02_191937) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_03_222905) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -37,6 +37,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_02_191937) do
     t.string "status", null: false
     t.datetime "updated_at", null: false
     t.index ["parent_id"], name: "index_tasks_on_parent_id"
+    t.index ["status"], name: "index_tasks_on_status"
   end
 
   add_foreign_key "tasks", "tasks", column: "parent_id"
