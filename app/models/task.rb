@@ -18,7 +18,7 @@ class Task < ApplicationRecord
   after_update :sync_to_children, if: :periodic?
 
   scope :periodic, -> { where.not(periodic_type: nil) }
-  scope :non_periodic, -> { where(periodic_type: nil) }
+  scope :non_periodic, -> { where(periodic_type: nil).where.not(status: "canselled") }
 
   def periodic?
     periodic_type.present?

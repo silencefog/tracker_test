@@ -21,6 +21,26 @@ FactoryBot.define do
       periodic_number { 1 }
     end
 
+    trait :monthly do
+      periodic_type { "monthly" }
+      periodic_number { 1 }
+    end
+
+    trait :even do
+      periodic_type { "even" }
+      periodic_number { nil }
+    end
+
+    trait :odd do
+      periodic_type { "odd" }
+      periodic_number { nil }
+    end
+
+    trait :dates do
+      periodic_type { "dates" }
+      periodic_number { 1 }
+    end
+
     trait :with_children do
       transient do
         children_count { 2 }

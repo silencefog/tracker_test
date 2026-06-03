@@ -70,3 +70,4 @@ group :test do
 end
 
 gem "fiddle", "1.1.0"
+gem "jsonapi-serializer"

@@ -8,3 +8,9 @@ ru:
           completed: "Завершена"
           cancelled: "Отменена"
           periodic: "Периодическая"
+        periodic_types:
+          daily: "Ежедневные"
+          monthly: "Ежемесячные"
+          odd: "Нечётные дни"
+          even: "Чётные дни"
+          dates: "Даты"
