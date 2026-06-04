@@ -1,24 +1,22 @@
 # README
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Трекер задач
+https://medods.yonote.ru/share/df9e027c-c193-440e-8108-396440975c3b/doc/testovoe-zadanie-dlya-junior-ruby-on-rails-razrabotchika-wJgWE29Y8A
 
-Things you may want to cover:
+В данном проекте были использованы:
+* Ruby 4.0.5
+* Ruby on Rails 8.1.3
+* PostgreSQL 18
 
-* Ruby version
+Проект содержит API для основных действий над задачами и тегами.
 
-* System dependencies
+Периодичность задач была реализована с помощью создания дочерних записей от задачи-родителя в момент их список требуется получить. Я допустила, что статус каждой задачи меняется индивидуально, незавсимо от родителя.
 
-* Configuration
+Реализация типа периодичности "набор дат" возможна в дальнейшем. Удобнее всего сразу создать задачи на весь список дат, в отличие от других типов периодичности.
 
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+Как запустить:
+```
+docker build -t tracker_test
+docker compose up --build
+docker compose exec app rails db:prepare
+```
