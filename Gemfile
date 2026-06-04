@@ -71,7 +71,7 @@ group :test do
   gem "faker"
 end
 
-gem "fiddle", "1.1.0"
+gem "fiddle", "1.1.8"
 gem "jsonapi-serializer"
 gem "rswag-api"
 gem "rswag-ui"
